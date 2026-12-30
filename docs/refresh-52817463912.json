@@ -1,0 +1,15 @@
+{
+  "mode": "sync",
+  "available": 403,
+  "articles": 31,
+  "prepared_chunks": 126,
+  "youtube_url": "https://support.optisigns.com/hc/en-us/articles/360051014713-How-to-Use-YouTube-with-OptiSigns",
+  "added": 0,
+  "updated": 0,
+  "skipped": 31,
+  "files_embedded": 0,
+  "chunks_embedded": 0,
+  "missing_from_source": 0,
+  "finished_utc": "2026-12-30T18:53:36.880087+00:00",
+  "commit": "d1ad7ab579c76db14cbbfe5b6f6b54a566b1295b"
+}

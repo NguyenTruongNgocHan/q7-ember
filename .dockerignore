@@ -1,0 +1,8 @@
+*
+!Dockerfile
+!requirements.txt
+!main.py
+!scrape.py
+!indexer.py
+!prompt.txt
+!assistant.py

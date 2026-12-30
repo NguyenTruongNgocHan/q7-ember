@@ -1,0 +1,40 @@
+name: Daily refresh
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 1 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: q7-ember-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: docker build -t q7-ember .
+      - name: Run offline tests
+        run: docker run --rm -v "$PWD/tests:/app/tests:ro" --entrypoint python q7-ember -m unittest discover -s tests -v
+      - name: Refresh and show summary
+        env:
+          API_KEY: ${{ secrets.API_KEY }}
+          FILE_SEARCH_STORE_NAME: ${{ secrets.FILE_SEARCH_STORE_NAME }}
+          STORE_LABEL: ${{ vars.STORE_LABEL }}
+        run: |
+          set -eu
+          test -n "$API_KEY"
+          docker run --name refresh -e API_KEY -e FILE_SEARCH_STORE_NAME -e STORE_LABEL -e GITHUB_SHA q7-ember
+          docker cp refresh:/app/out/last-run.json last-run.json
+          echo '### Refresh summary' >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat last-run.json >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: refresh-${{ github.run_id }}
+          path: last-run.json
+          if-no-files-found: error
